@@ -1,8 +1,6 @@
 import { create } from 'zustand';
 import type { LoginResponse, PermissionName, RoleName, User } from '@/types/api';
 
-const REFRESH_TOKEN_KEY = 'erp.refreshToken';
-
 const ROLE_PERMISSIONS: Record<RoleName, PermissionName[]> = {
   ADMIN: [
     'USER_READ', 'USER_CREATE', 'USER_UPDATE', 'USER_DELETE',
@@ -54,7 +52,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   isBootstrapping: true,
 
   login: (response: LoginResponse) => {
-    localStorage.setItem(REFRESH_TOKEN_KEY, response.refreshToken);
+    // Refresh token is stored in httpOnly cookie by the server — not in localStorage
     set({
       accessToken: response.accessToken,
       user: {
@@ -73,7 +71,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   logout: () => {
-    localStorage.removeItem(REFRESH_TOKEN_KEY);
     set({ user: null, accessToken: null, isAuthenticated: false, isBootstrapping: false });
   },
 
@@ -98,8 +95,4 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
 export function getAccessToken(): string | null {
   return useAuthStore.getState().accessToken;
-}
-
-export function getRefreshToken(): string | null {
-  return localStorage.getItem(REFRESH_TOKEN_KEY);
 }

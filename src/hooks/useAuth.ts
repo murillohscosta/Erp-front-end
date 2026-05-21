@@ -1,6 +1,6 @@
 import { useCallback, useEffect } from 'react';
 import { authService } from '@/services/authService';
-import { getRefreshToken, useAuthStore } from '@/store/authStore';
+import { useAuthStore } from '@/store/authStore';
 import type { PermissionName } from '@/types/api';
 
 export function useAuth() {
@@ -8,22 +8,17 @@ export function useAuth() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const isBootstrapping = useAuthStore((s) => s.isBootstrapping);
   const hasPermission = useAuthStore((s) => s.hasPermission);
-  const storeLogin = useAuthStore((s) => s.login);
   const storeLogout = useAuthStore((s) => s.logout);
   const setUser = useAuthStore((s) => s.setUser);
   const setBootstrapping = useAuthStore((s) => s.setBootstrapping);
+  const setAccessToken = useAuthStore((s) => s.setAccessToken);
   const accessToken = useAuthStore((s) => s.accessToken);
 
   useEffect(() => {
     let cancelled = false;
 
     async function bootstrap() {
-      const refreshToken = getRefreshToken();
-      if (!refreshToken) {
-        setBootstrapping(false);
-        return;
-      }
-
+      // If we already have an access token in memory (same session), validate it
       if (accessToken) {
         try {
           const me = await authService.me();
@@ -33,27 +28,20 @@ export function useAuth() {
           }
           return;
         } catch {
-          // fall through to refresh
+          // Token may be expired — fall through to cookie refresh
         }
       }
 
+      // Attempt refresh via httpOnly cookie (sent automatically by browser)
       try {
-        const refreshed = await authService.refreshToken(refreshToken);
+        const refreshed = await authService.refreshToken();
         if (!cancelled) {
-          storeLogin({
-            accessToken: refreshed.accessToken,
-            refreshToken: refreshed.refreshToken,
-            tokenType: 'Bearer',
-            expiresIn: refreshed.expiresIn,
-            user: { id: '', email: '', name: '', roles: [] },
-          });
+          setAccessToken(refreshed.accessToken);
           const me = await authService.me();
           if (!cancelled) setUser(me);
         }
       } catch {
-        if (!cancelled) {
-          storeLogout();
-        }
+        if (!cancelled) storeLogout();
       } finally {
         if (!cancelled) setBootstrapping(false);
       }
@@ -67,13 +55,10 @@ export function useAuth() {
   }, []);
 
   const logout = useCallback(async () => {
-    const refreshToken = getRefreshToken();
-    if (refreshToken) {
-      try {
-        await authService.logout(refreshToken);
-      } catch {
-        // ignore errors on logout
-      }
+    try {
+      await authService.logout();
+    } catch {
+      // ignore errors on logout
     }
     storeLogout();
   }, [storeLogout]);

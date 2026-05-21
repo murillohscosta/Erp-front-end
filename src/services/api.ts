@@ -1,9 +1,7 @@
 import axios, { type AxiosRequestConfig, type InternalAxiosRequestConfig } from 'axios';
 import { env } from '@/config/env';
-import { getAccessToken, getRefreshToken, useAuthStore } from '@/store/authStore';
+import { getAccessToken, useAuthStore } from '@/store/authStore';
 import type { ApiErrorResponse, RefreshResponse } from '@/types/api';
-
-const REFRESH_TOKEN_KEY = 'erp.refreshToken';
 
 type RetriableConfig = InternalAxiosRequestConfig & { _retry?: boolean };
 
@@ -11,6 +9,7 @@ export const apiClient = axios.create({
   baseURL: env.apiBaseUrl,
   timeout: 15000,
   headers: { 'Content-Type': 'application/json' },
+  withCredentials: true,
 });
 
 apiClient.interceptors.request.use((config) => {
@@ -24,17 +23,14 @@ apiClient.interceptors.request.use((config) => {
 let refreshInFlight: Promise<string | null> | null = null;
 
 async function performRefresh(): Promise<string | null> {
-  const refreshToken = getRefreshToken();
-  if (!refreshToken) return null;
-
   try {
+    // Cookie is sent automatically via withCredentials — no body needed
     const response = await axios.post<RefreshResponse>(
       `${env.apiBaseUrl}/auth/refresh`,
-      { refreshToken },
-      { headers: { 'Content-Type': 'application/json' }, timeout: 15000 },
+      {},
+      { headers: { 'Content-Type': 'application/json' }, timeout: 15000, withCredentials: true },
     );
-    const { accessToken, refreshToken: newRefresh } = response.data;
-    localStorage.setItem(REFRESH_TOKEN_KEY, newRefresh);
+    const { accessToken } = response.data;
     useAuthStore.getState().setAccessToken(accessToken);
     return accessToken;
   } catch {

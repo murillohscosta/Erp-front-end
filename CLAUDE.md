@@ -43,6 +43,13 @@ Copie `.env.example` para `.env` e ajuste se necessário.
 - **Sem mocks em produção:** integração real com a API.
 - **Commits:** mensagens em português descritivas.
 
+## Security Hardening (pré-produção)
+
+- [x] `withCredentials: true` no axios client — cookie httpOnly enviado automaticamente
+- [x] `authStore.ts` — localStorage removido; refresh token gerenciado via cookie pelo servidor
+- [x] `useAuth.ts` — bootstrap usa cookie (sem leitura de localStorage); logout sem token no body
+- [x] `authService.ts` — `refreshToken()` e `logout()` sem argumento (cookie automático)
+
 ## Tarefas (Etapa 4 — Relatórios)
 
 - [x] Tipos de relatório adicionados em `src/types/api.ts` (DashboardDto, SalesReportDto, InventoryReportDto, etc.)

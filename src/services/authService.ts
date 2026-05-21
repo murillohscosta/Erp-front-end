@@ -7,15 +7,15 @@ export const authService = {
     return response.data;
   },
 
-  async refreshToken(token: string): Promise<RefreshResponse> {
-    const response = await apiClient.post<RefreshResponse>('/auth/refresh', {
-      refreshToken: token,
-    });
+  async refreshToken(): Promise<RefreshResponse> {
+    // Cookie is sent automatically via withCredentials — no token in body needed
+    const response = await apiClient.post<RefreshResponse>('/auth/refresh', {});
     return response.data;
   },
 
-  async logout(refreshToken: string): Promise<void> {
-    await apiClient.post('/auth/logout', { refreshToken });
+  async logout(): Promise<void> {
+    // Cookie is sent automatically via withCredentials — no token in body needed
+    await apiClient.post('/auth/logout', {});
   },
 
   async me(): Promise<User> {
