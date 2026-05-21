@@ -15,6 +15,8 @@ const MESSAGES: Record<ApiErrorCode, string> = {
   INTERNAL_ERROR: 'Erro interno do servidor. Tente novamente em instantes.',
   INSUFFICIENT_STOCK: 'Estoque insuficiente para realizar a saída.',
   DOCUMENT_INVALID: 'CPF ou CNPJ inválido.',
+  ORDER_NOT_EDITABLE: 'Pedido não pode ser editado no status atual.',
+  INVALID_TRANSITION: 'Transição de status inválida para este pedido.',
 };
 
 export const friendlyErrorMessage = (
