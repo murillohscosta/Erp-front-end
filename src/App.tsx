@@ -13,6 +13,11 @@ import { SupplierListPage } from '@/pages/app/inventory/SupplierListPage';
 import { CustomerListPage } from '@/pages/app/inventory/CustomerListPage';
 import { ProductListPage } from '@/pages/app/inventory/ProductListPage';
 import { StockMovementPage } from '@/pages/app/inventory/StockMovementPage';
+import { OrderListPage } from '@/pages/app/orders/OrderListPage';
+import { OrderDetailPage } from '@/pages/app/orders/OrderDetailPage';
+import { ReportsDashboardPage } from '@/pages/app/reports/ReportsDashboardPage';
+import { SalesReportPage } from '@/pages/app/reports/SalesReportPage';
+import { InventoryReportPage } from '@/pages/app/reports/InventoryReportPage';
 import { useAuth } from '@/hooks/useAuth';
 
 function AppBootstrap() {
@@ -66,6 +71,17 @@ const App = (): JSX.Element => {
 
             <Route element={<PermissionRoute permission="STOCK_MOVE" />}>
               <Route path="/stock-movements" element={<StockMovementPage />} />
+            </Route>
+
+            <Route element={<PermissionRoute permission="ORDER_READ" />}>
+              <Route path="/orders" element={<OrderListPage />} />
+              <Route path="/orders/:id" element={<OrderDetailPage />} />
+            </Route>
+
+            <Route element={<PermissionRoute permission="REPORT_READ" />}>
+              <Route path="/reports" element={<ReportsDashboardPage />} />
+              <Route path="/reports/sales" element={<SalesReportPage />} />
+              <Route path="/reports/inventory" element={<InventoryReportPage />} />
             </Route>
           </Route>
         </Route>

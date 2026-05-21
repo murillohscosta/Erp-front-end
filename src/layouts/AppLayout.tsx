@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { BarChart2, Boxes, Building2, LogOut, Package, Shield, Tag, TrendingUp, Users } from 'lucide-react';
+import { BarChart2, Boxes, Building2, LineChart, LogOut, Package, PieChart, Shield, ShoppingCart, Tag, TrendingUp, Users } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { cn } from '@/lib/cn';
 
@@ -88,6 +88,38 @@ export function AppLayout() {
               <TrendingUp size={18} />
               Movimentações
             </NavLink>
+          )}
+
+          {hasPermission('ORDER_READ') && (
+            <>
+              <p className="mt-3 mb-1 px-3 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                Vendas
+              </p>
+              <NavLink to="/orders" className={navLinkClass}>
+                <ShoppingCart size={18} />
+                Pedidos
+              </NavLink>
+            </>
+          )}
+
+          {hasPermission('REPORT_READ') && (
+            <>
+              <p className="mt-3 mb-1 px-3 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                Relatórios
+              </p>
+              <NavLink to="/reports" end className={navLinkClass}>
+                <BarChart2 size={18} />
+                Dashboard
+              </NavLink>
+              <NavLink to="/reports/sales" className={navLinkClass}>
+                <LineChart size={18} />
+                Vendas
+              </NavLink>
+              <NavLink to="/reports/inventory" className={navLinkClass}>
+                <PieChart size={18} />
+                Inventário
+              </NavLink>
+            </>
           )}
         </nav>
 

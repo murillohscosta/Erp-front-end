@@ -4,8 +4,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-ERP Omnichannel — frontend web para a Etapa 1 (Base Estrutural e Segurança / RBAC + JWT).
-A fonte da verdade dos contratos está em `../docs/contratos.md` (versão 1.0.0).
+ERP Omnichannel — frontend web. Etapas 1 (Auth/RBAC/JWT), 2 (Inventario) e 3 (Vendas/Pedidos) implementadas.
+Fontes normativas: `../docs/contratos.md` (Etapa 1), `../docs/contratos-etapa2.md` (Etapa 2), `../docs/contratos-etapa3.md` (Etapa 3).
 
 ## Stack
 
@@ -43,6 +43,28 @@ Copie `.env.example` para `.env` e ajuste se necessário.
 - **Sem mocks em produção:** integração real com a API.
 - **Commits:** mensagens em português descritivas.
 
+## Tarefas (Etapa 4 — Relatórios)
+
+- [x] Tipos de relatório adicionados em `src/types/api.ts` (DashboardDto, SalesReportDto, InventoryReportDto, etc.)
+- [x] `src/services/reportService.ts` — getDashboard, getSalesReport, getInventoryReport
+- [x] `src/pages/app/reports/ReportsDashboardPage.tsx` — dashboard com métricas + gráfico de status + top produtos/clientes
+- [x] `src/pages/app/reports/SalesReportPage.tsx` — relatório de vendas com filtros de período, groupBy e gráficos recharts
+- [x] `src/pages/app/reports/InventoryReportPage.tsx` — relatório de estoque com gráfico por categoria + lista de críticos
+- [x] `src/App.tsx` — rotas `/reports`, `/reports/sales`, `/reports/inventory`
+- [x] `src/layouts/AppLayout.tsx` — seção "Relatórios" com links Dashboard/Vendas/Inventário
+- [x] `recharts` adicionado como dependência (gráficos de barras)
+
+## Tarefas (Etapa 3 — Vendas/Pedidos)
+
+- [x] Tipos de pedido adicionados em `src/types/api.ts` (Order, OrderSummary, OrderItem, CustomerSummary, OrderStatus)
+- [x] Permissões ORDER_* em `src/store/authStore.ts` ROLE_PERMISSIONS
+- [x] Erros ORDER_NOT_EDITABLE + INVALID_TRANSITION em `src/lib/errorMessages.ts`
+- [x] `src/services/orderService.ts` — CRUD + itens + confirm/invoice/cancel
+- [x] `src/pages/app/orders/OrderListPage.tsx` — lista paginada + filtros + modal criar pedido
+- [x] `src/pages/app/orders/OrderDetailPage.tsx` — detalhes + itens + ações de status
+- [x] `src/App.tsx` — rotas `/orders` e `/orders/:id`
+- [x] `src/layouts/AppLayout.tsx` — seção "Vendas" com link "Pedidos"
+
 ## Estrutura
 
 ```
@@ -52,8 +74,14 @@ src/
   hooks/           Hooks React customizados
   layouts/         Layouts compartilhados (AuthLayout, AppLayout, ...)
   lib/             Utilitários (cn, friendlyErrorMessage, ...)
-  pages/           Páginas roteadas
-  services/        Cliente Axios e wrappers da API
+  pages/
+    auth/          LoginPage
+    app/
+      users/       UserListPage, UserFormPage
+      inventory/   CategoryListPage, SupplierListPage, CustomerListPage, ProductListPage, StockMovementPage
+      orders/      OrderListPage, OrderDetailPage
+      DashboardPage, AuditLogPage
+  services/        Cliente Axios e wrappers da API (incluindo orderService.ts)
   store/           Stores Zustand (auth, ...)
   styles/index.css Tailwind + design system
   types/api.ts     Tipos dos contratos da API

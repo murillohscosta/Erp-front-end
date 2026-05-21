@@ -26,7 +26,12 @@ export type PermissionName =
   | 'PRODUCT_CREATE'
   | 'PRODUCT_UPDATE'
   | 'PRODUCT_DELETE'
-  | 'STOCK_MOVE';
+  | 'STOCK_MOVE'
+  | 'ORDER_READ'
+  | 'ORDER_CREATE'
+  | 'ORDER_UPDATE'
+  | 'ORDER_CANCEL'
+  | 'ORDER_INVOICE';
 
 export type ApiErrorCode =
   | 'VALIDATION_ERROR'
@@ -42,7 +47,9 @@ export type ApiErrorCode =
   | 'RATE_LIMIT_EXCEEDED'
   | 'INTERNAL_ERROR'
   | 'INSUFFICIENT_STOCK'
-  | 'DOCUMENT_INVALID';
+  | 'DOCUMENT_INVALID'
+  | 'ORDER_NOT_EDITABLE'
+  | 'INVALID_TRANSITION';
 
 export interface ApiFieldError {
   field: string;
@@ -330,3 +337,183 @@ export interface CreateStockMovementRequest {
   reason?: string;
   referenceDocument?: string;
 }
+
+// ── Orders ─────────────────────────────────────────────────────────────────
+
+export type OrderStatus = 'RASCUNHO' | 'CONFIRMADO' | 'FATURADO' | 'CANCELADO';
+
+export interface CustomerSummary {
+  id: string;
+  name: string;
+  document: string;
+}
+
+export interface ProductSummary {
+  id: string;
+  sku: string;
+  name: string;
+}
+
+export interface OrderItem {
+  id: string;
+  product: ProductSummary;
+  quantity: number;
+  unitPrice: number;
+  subtotal: number;
+}
+
+export interface Order {
+  id: string;
+  orderNumber: string;
+  customer: CustomerSummary;
+  status: OrderStatus;
+  notes: string | null;
+  subtotal: number;
+  discount: number;
+  total: number;
+  items: OrderItem[];
+  createdBy: string | null;
+  createdAt: string;
+  updatedAt: string;
+  invoicedAt: string | null;
+  cancelledAt: string | null;
+  cancellationReason: string | null;
+}
+
+export interface OrderSummary {
+  id: string;
+  orderNumber: string;
+  customer: CustomerSummary;
+  status: OrderStatus;
+  total: number;
+  createdAt: string;
+}
+
+export interface CreateOrderRequest {
+  customerId: string;
+  notes?: string;
+  discount?: number;
+}
+
+export interface AddOrderItemRequest {
+  productId: string;
+  quantity: number;
+  unitPrice: number;
+}
+
+export interface UpdateOrderItemRequest {
+  quantity: number;
+  unitPrice: number;
+}
+
+export interface UpdateOrderRequest {
+  notes?: string;
+  discount?: number;
+}
+
+export interface CancelOrderRequest {
+  reason: string;
+}
+
+// ── Reports ────────────────────────────────────────────────────────────────
+
+export interface DashboardOrderStats {
+  total: number;
+  thisMonth: number;
+  byStatus: Record<OrderStatus, number>;
+}
+
+export interface DashboardRevenueStats {
+  thisMonth: number;
+  lastMonth: number;
+  total: number;
+}
+
+export interface DashboardInventoryStats {
+  totalProducts: number;
+  lowStockCount: number;
+  totalValue: number;
+}
+
+export interface DashboardCustomerStats {
+  total: number;
+  newThisMonth: number;
+}
+
+export interface TopProduct {
+  productId: string;
+  name: string;
+  sku: string;
+  totalUnitsSold: number;
+  totalRevenue: number;
+}
+
+export interface TopCustomer {
+  customerId: string;
+  name: string;
+  document: string;
+  totalOrders: number;
+  totalSpent: number;
+}
+
+export interface DashboardDto {
+  orders: DashboardOrderStats;
+  revenue: DashboardRevenueStats;
+  averageTicket: number;
+  inventory: DashboardInventoryStats;
+  customers: DashboardCustomerStats;
+  topProducts: TopProduct[];
+  topCustomers: TopCustomer[];
+}
+
+export interface SalesReportSummary {
+  totalOrders: number;
+  invoicedOrders: number;
+  canceledOrders: number;
+  totalRevenue: number;
+  averageTicket: number;
+}
+
+export interface SalesSeriesEntry {
+  period: string;
+  orders: number;
+  invoicedOrders: number;
+  revenue: number;
+}
+
+export interface SalesReportDto {
+  summary: SalesReportSummary;
+  series: SalesSeriesEntry[];
+}
+
+export interface InventoryReportSummary {
+  totalProducts: number;
+  activeProducts: number;
+  lowStockCount: number;
+  outOfStockCount: number;
+  totalValue: number;
+}
+
+export interface LowStockProduct {
+  productId: string;
+  name: string;
+  sku: string;
+  currentStock: number;
+  minStock: number;
+  categoryName: string | null;
+  supplierName: string | null;
+}
+
+export interface CategoryStock {
+  categoryName: string;
+  productCount: number;
+  totalValue: number;
+}
+
+export interface InventoryReportDto {
+  summary: InventoryReportSummary;
+  lowStockProducts: LowStockProduct[];
+  stockByCategory: CategoryStock[];
+}
+
+export type GroupBy = 'DAY' | 'WEEK' | 'MONTH';
