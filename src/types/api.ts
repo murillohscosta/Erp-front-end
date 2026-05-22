@@ -319,6 +319,7 @@ export interface CreateProductRequest {
 }
 
 export interface UpdateProductRequest {
+  sku: string;
   name: string;
   description?: string;
   unit: string;

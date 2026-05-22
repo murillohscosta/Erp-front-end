@@ -152,6 +152,7 @@ export function ProductListPage() {
         });
       } else if (productModal?.product) {
         await productService.update(productModal.product.id, {
+          sku: values.sku,
           name: values.name,
           description: values.description || undefined,
           unit: values.unit,
